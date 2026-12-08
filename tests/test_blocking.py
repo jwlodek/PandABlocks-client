@@ -21,7 +21,7 @@ def test_blocking_bad_put_raises(dummy_server_in_thread):
             client.send(Put("PCAP.thing", 1), timeout=1)
         assert (
             str(cm.value) == "Put(field='PCAP.thing', value=1) raised error:\n"
-            "AssertionError: 'PCAP.thing=1' -> 'ERR no such field'"
+            "ValueError: 'PCAP.thing=1' -> 'ERR no such field'"
         )
     assert server.received[1:] == ["PCAP.thing=1"]
 

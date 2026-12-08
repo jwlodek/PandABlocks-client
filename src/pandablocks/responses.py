@@ -371,8 +371,10 @@ class Identification:
 
     def software_api(self) -> tuple[int, int]:
         match = API_EXTRACT.match(self.software)
-        assert match, (
-            f"PandA SW: {self.software} does not match expected pattern {API_EXTRACT}"
-        )
+        if not match:
+            raise ValueError(
+                f"PandA SW: {self.software} does not match expected pattern "
+                f"{API_EXTRACT}"
+            )
         major, minor = match.groups()
         return (int(major), int(minor))

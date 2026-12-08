@@ -112,7 +112,6 @@ def test_identify_raises_error_if_invalid_id():
     cmd = Identify()
     conn.send(cmd)
 
-    # with pytest.raises(AssertionError):
     assert get_responses(
         conn,
         b"OK =PandA NOT_SW: 4.1 FPGA: 4.1.0 816147d6 00000000 rootfs: PandA 4.1\n",
@@ -121,7 +120,7 @@ def test_identify_raises_error_if_invalid_id():
             cmd,
             ACommandError(
                 "Identify() raised error:\n"
-                "AssertionError: Recieved unexpected response as PandA identification: "
+                "ValueError: Recieved unexpected response as PandA identification: "
                 "[PandA NOT_SW: 4.1 FPGA: 4.1.0 816147d6 00000000 rootfs: PandA 4.1]. "
                 "Expected response in format: ^PandA SW: (.*) FPGA: (.*) rootfs: (.*)"
             ),
@@ -132,7 +131,7 @@ def test_identify_raises_error_if_invalid_id():
 def test_identification_raises_error_if_no_software_match():
     id = Identification(software="10", fpga="", rootfs="")
 
-    with pytest.raises(AssertionError, match="PandA SW: 10 does not match"):
+    with pytest.raises(ValueError, match="PandA SW: 10 does not match"):
         id.software_api()
 
 
@@ -145,7 +144,7 @@ def test_get_line_error_when_multiline():
             cmd,
             ACommandError(
                 "GetLine(field='PCAP.ACTIVE') raised error:\n"
-                "AssertionError: 'PCAP.ACTIVE?' -> '!ACTIVE 5 bit_out\\n.'"
+                "ValueError: 'PCAP.ACTIVE?' -> '!ACTIVE 5 bit_out\\n.'"
             ),
         )
     ]
@@ -160,7 +159,7 @@ def test_get_line_error_no_ok():
             cmd,
             ACommandError(
                 "GetLine(field='PCAP.ACTIVE') raised error:\n"
-                "AssertionError: 'PCAP.ACTIVE?' -> 'NOT OK'"
+                "ValueError: 'PCAP.ACTIVE?' -> 'NOT OK'"
             ),
         )
     ]
@@ -185,7 +184,7 @@ def test_get_multiline_error_when_single_line():
             cmd,
             ACommandError(
                 "GetMultiline(field='PCAP.*') raised error:\n"
-                "AssertionError: 'PCAP.*?' -> '1'"
+                "ValueError: 'PCAP.*?' -> '1'"
             ),
         )
     ]
@@ -213,7 +212,7 @@ def test_put_fails_with_single_line_exception():
             cmd,
             ACommandError(
                 "Put(field='PCAP.blah', value='something') raised error:\n"
-                "AssertionError: 'PCAP.blah=something' -> 'ERR No such field'"
+                "ValueError: 'PCAP.blah=something' -> 'ERR No such field'"
             ),
         )
     ]
@@ -228,7 +227,7 @@ def test_put_fails_with_multiline_exception():
             cmd,
             ACommandError(
                 "Put(field='PCAP.blah', value='something') raised error:\n"
-                "AssertionError: 'PCAP.blah=something' -> "
+                "ValueError: 'PCAP.blah=something' -> "
                 '"!This is bad\\n!Very bad\\n!Don\'t do this\\n."'
             ),
         )
@@ -360,7 +359,7 @@ def test_get_block_info_error():
             cmd,
             ACommandError(
                 "GetBlockInfo(skip_description=False) raised error:\n"
-                "AssertionError: '*BLOCKS?' -> 'ERR Cannot read blocks'"
+                "ValueError: '*BLOCKS?' -> 'ERR Cannot read blocks'"
             ),
         )
     ]
@@ -385,7 +384,7 @@ def test_get_block_info_desc_err():
             cmd,
             ACommandError(
                 "GetBlockInfo(skip_description=False) raised error:\n"
-                "AssertionError: '*DESC.PCAP?' -> 'ERR could not get description'"
+                "ValueError: '*DESC.PCAP?' -> 'ERR could not get description'"
             ),
         )
     ]
@@ -511,7 +510,7 @@ def test_get_fields_non_existant_block():
             cmd,
             ACommandError(
                 "GetFieldInfo(block='FOO', extended_metadata=True) raised error:\n"
-                "AssertionError: 'FOO.*?' -> 'ERR No such block'"
+                "ValueError: 'FOO.*?' -> 'ERR No such block'"
             ),
         )
     ]

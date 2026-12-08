@@ -22,21 +22,22 @@ class Exchange:
         return f"{sent!r} -> {received!r}"
 
     def check_ok(self):
-        assert self.received == ["OK"], self._error_message()
+        if self.received != ["OK"]:
+            raise ValueError(self._error_message())
 
     @property
     def line(self) -> str:
         """Check received is not multiline and return the line"""
-        assert not self.is_multiline and self.received[0].startswith("OK ="), (
-            self._error_message()
-        )
+        if self.is_multiline or not self.received[0].startswith("OK ="):
+            raise ValueError(self._error_message())
         # Remove the OK= header
         return self.received[0][4:]
 
     @property
     def multiline(self) -> list[str]:
         """Return the multiline received lines, processed to remove markup"""
-        assert self.is_multiline, self._error_message()
+        if not self.is_multiline:
+            raise ValueError(self._error_message())
         # Remove the ! and . markup
         return [line[1:] for line in self.received[:-1]]
 

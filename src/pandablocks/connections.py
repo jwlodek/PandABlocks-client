@@ -216,14 +216,14 @@ class ControlConnection:
                     is_multiline = False
                 else:
                     # Check a correctly formatted response
-                    assert line.startswith("!"), (
-                        f"Multiline response {line} doesn't start with !"
-                    )
+                    if not line.startswith("!"):
+                        raise ValueError(
+                            f"Multiline response {line} doesn't start with !"
+                        )
             else:
                 # Single line mode
-                assert not self._lines, (
-                    f"Multiline response {self._lines} not terminated"
-                )
+                if self._lines:
+                    raise ValueError(f"Multiline response {self._lines} not terminated")
                 to_send += self._update_contexts([line])
         return to_send
 
@@ -281,7 +281,8 @@ class DataConnection:
     def _handle_connected(self):
         # Get the response from connect()
         line = self._buf.read_line()
-        assert line == b"OK", f"Expected OK, got {line!r}"
+        if line != b"OK":
+            raise ValueError(f"Expected OK, got {line!r}")
         yield ReadyData()
         self._next_handler = self._handle_header_start
 
