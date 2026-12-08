@@ -336,7 +336,8 @@ class FrameData(Data):
     def column_names(self) -> tuple[str, ...]:
         """Return all the column names"""
         names = self.data.dtype.names
-        assert names, f"No column names for {self.data.dtype}"
+        if not names:
+            raise ValueError(f"No column names for {self.data.dtype}")
         return names
 
 
