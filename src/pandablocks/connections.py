@@ -358,7 +358,9 @@ class DataConnection:
 
     def _handle_header_end(self):
         # Discard the newline at the end of the header
-        assert self._buf.read_bytes(1) == b"\n", "Expected newline at end of header"
+        newline = self._buf.read_bytes(1)
+        if newline != b"\n":
+            raise ValueError(f"Expected newline at end of header, got {newline!r}")
         self._next_handler = self._handle_data_start
 
     def _handle_data_start(self):
