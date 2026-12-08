@@ -1383,3 +1383,16 @@ def test_is_multiline_command():
     assert not is_multiline_command("SEQ.TABLE?")
     assert not is_multiline_command("*METADATA.DESIGN?")
     assert not is_multiline_command("*METADATA.DESIGN=B<B<B<B?")
+
+
+def test_data_connection_receive_before_connect_raises():
+    conn = DataConnection()
+    with pytest.raises(RuntimeError, match="Connect not called"):
+        list(conn.receive_bytes(b"OK\n"))
+
+
+def test_data_connection_connect_twice_raises():
+    conn = DataConnection()
+    conn.connect(scaled=True)
+    with pytest.raises(RuntimeError, match="midway through collection"):
+        conn.connect(scaled=True)

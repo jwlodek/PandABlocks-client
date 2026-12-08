@@ -110,7 +110,8 @@ class BlockingClient:
                 to_send = self._ctrl_connection.receive_bytes(received)
                 s.sendall(to_send)
                 for command, response in self._ctrl_connection.responses():
-                    assert cr[id(command)] is ..., f"Already got response for {command}"
+                    if cr[id(command)] is not ...:
+                        raise RuntimeError(f"Already got response for {command}")
                     cr[id(command)] = response
         responses = list(cr.values())
         for response in responses:

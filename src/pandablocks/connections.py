@@ -264,7 +264,8 @@ class DataConnection:
 
     def __init__(self) -> None:
         # TODO: could support big endian, but are there any systems out there?
-        assert sys.byteorder == "little", "PandA sends data little endian"
+        if sys.byteorder != "little":
+            raise RuntimeError("PandA sends data little endian")
         # Store of bytes received so far to parse in the handlers
         self._buf = Buffer()
         # Header text from PandA with field info
@@ -406,7 +407,8 @@ class DataConnection:
                 If False then they will only be sent if `flush` is called or
                 end of acquisition reached
         """
-        assert self._next_handler, "Connect not called"
+        if not self._next_handler:
+            raise RuntimeError("Connect not called")
         self._flush_every_frame = flush_every_frame
         self._buf += received
         while True:
@@ -432,7 +434,8 @@ class DataConnection:
 
     def connect(self, scaled: bool) -> bytes:
         """Return the bytes that need to be sent on connection"""
-        assert not self._next_handler, "Can't connect while midway through collection"
+        if self._next_handler:
+            raise RuntimeError("Can't connect while midway through collection")
         self._next_handler = self._handle_connected
         if scaled:
             return b"XML FRAMED SCALED\n"
