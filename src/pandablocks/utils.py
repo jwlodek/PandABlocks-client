@@ -68,7 +68,8 @@ def words_to_table(
             )
             packing_value = temp.astype(np.int32)
         elif field_info.subtype == "enum" and convert_enum_indices:
-            assert field_info.labels, f"Enum field {field_name} has no labels"
+            if not field_info.labels:
+                raise ValueError(f"Enum field {field_name} has no labels")
             packing_value = [field_info.labels[x] for x in value]
         else:
             # Use shorter types, as these are used in waveform creation
@@ -121,12 +122,13 @@ def table_to_words(
             # e.g numpy array
             packed = np.zeros((len(column), row_words), dtype=np.uint32)
         else:
-            assert len(packed) == len(column), (
-                f"Table record {column_name} has mismatched length {len(column)} "
-                f"compared to other records {len(packed)}, cannot pack data. "
-                "If setting values through the ioc, ensure all values are given "
-                "before submitting."
-            )
+            if len(packed) != len(column):
+                raise ValueError(
+                    f"Table record {column_name} has mismatched length "
+                    f"{len(column)} compared to other records {len(packed)}, cannot "
+                    "pack data. If setting values through the ioc, ensure all values "
+                    "are given before submitting."
+                )
 
         offset = field_details.bit_low
 
@@ -141,7 +143,8 @@ def table_to_words(
 
         packed[:, word_offset] |= cast(np.unsignedinteger, column_value) << bit_offset
 
-    assert isinstance(packed, np.ndarray), "Table has no columns"  # Squash mypy warning
+    if packed is None:
+        raise ValueError("Table has no columns")
 
     # 2-D array -> 1-D array -> list[int] -> list[str]
     return [str(x) for x in packed.flatten().tolist()]

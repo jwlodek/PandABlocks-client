@@ -216,14 +216,14 @@ class ControlConnection:
                     is_multiline = False
                 else:
                     # Check a correctly formatted response
-                    assert line.startswith("!"), (
-                        f"Multiline response {line} doesn't start with !"
-                    )
+                    if not line.startswith("!"):
+                        raise ValueError(
+                            f"Multiline response {line} doesn't start with !"
+                        )
             else:
                 # Single line mode
-                assert not self._lines, (
-                    f"Multiline response {self._lines} not terminated"
-                )
+                if self._lines:
+                    raise ValueError(f"Multiline response {self._lines} not terminated")
                 to_send += self._update_contexts([line])
         return to_send
 
@@ -264,7 +264,8 @@ class DataConnection:
 
     def __init__(self) -> None:
         # TODO: could support big endian, but are there any systems out there?
-        assert sys.byteorder == "little", "PandA sends data little endian"
+        if sys.byteorder != "little":
+            raise RuntimeError("PandA sends data little endian")
         # Store of bytes received so far to parse in the handlers
         self._buf = Buffer()
         # Header text from PandA with field info
@@ -281,7 +282,8 @@ class DataConnection:
     def _handle_connected(self):
         # Get the response from connect()
         line = self._buf.read_line()
-        assert line == b"OK", f"Expected OK, got {line!r}"
+        if line != b"OK":
+            raise ValueError(f"Expected OK, got {line!r}")
         yield ReadyData()
         self._next_handler = self._handle_header_start
 
@@ -358,7 +360,9 @@ class DataConnection:
 
     def _handle_header_end(self):
         # Discard the newline at the end of the header
-        assert self._buf.read_bytes(1) == b"\n", "Expected newline at end of header"
+        newline = self._buf.read_bytes(1)
+        if newline != b"\n":
+            raise ValueError(f"Expected newline at end of header, got {newline!r}")
         self._next_handler = self._handle_data_start
 
     def _handle_data_start(self):
@@ -403,7 +407,8 @@ class DataConnection:
                 If False then they will only be sent if `flush` is called or
                 end of acquisition reached
         """
-        assert self._next_handler, "Connect not called"
+        if not self._next_handler:
+            raise RuntimeError("Connect not called")
         self._flush_every_frame = flush_every_frame
         self._buf += received
         while True:
@@ -429,7 +434,8 @@ class DataConnection:
 
     def connect(self, scaled: bool) -> bytes:
         """Return the bytes that need to be sent on connection"""
-        assert not self._next_handler, "Can't connect while midway through collection"
+        if self._next_handler:
+            raise RuntimeError("Can't connect while midway through collection")
         self._next_handler = self._handle_connected
         if scaled:
             return b"XML FRAMED SCALED\n"

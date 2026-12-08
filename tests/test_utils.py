@@ -271,7 +271,7 @@ def test_table_packing_pack_length_mismatched(
     assert field_info
     table_1_np_arrays["OUTC1"] = np.array([1, 2, 3, 4, 5, 6, 7, 8])
 
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         table_to_words(table_1_np_arrays, table_field_info)
 
 
@@ -358,9 +358,14 @@ def test_table_packing_give_default_values(
     # We should have a complete table at the point of unpacking
     table_1_np_arrays["TRIGGER"] = np.array([])
 
-    with pytest.raises(AssertionError) as e:
+    with pytest.raises(ValueError) as e:
         table_to_words(table_1_np_arrays, table_field_info)
-        assert (
-            "Table record TRIGGER has mismatched length 0 compared "
-            "to other records 3" in str(e.value)
-        )
+    assert (
+        "Table record TRIGGER has mismatched length 0 compared "
+        "to other records 3" in str(e.value)
+    )
+
+
+def test_table_to_words_no_columns(table_field_info: TableFieldInfo):
+    with pytest.raises(ValueError, match="Table has no columns"):
+        table_to_words({}, table_field_info)

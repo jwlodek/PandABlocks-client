@@ -111,7 +111,8 @@ class HDFWriter(Pipeline):
 
     def create_dataset(self, field: FieldCapture, raw: bool):
         # Data written in a big stack, growing in that dimension
-        assert self.hdf_file, "File not open yet"
+        if not self.hdf_file:
+            raise RuntimeError("File not open yet")
 
         dataset_name = self.capture_record_hdf_names.get(field.name, {}).get(
             field.capture, f"{field.name}.{field.capture}"
@@ -164,7 +165,8 @@ class HDFWriter(Pipeline):
         return dataset.shape[0]
 
     def close_file(self, data: EndData):
-        assert self.hdf_file, "File not open yet"
+        if not self.hdf_file:
+            raise RuntimeError("File not open yet")
         self.hdf_file.close()
         self.hdf_file = None
         logging.info(

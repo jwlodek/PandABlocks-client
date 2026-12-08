@@ -1037,8 +1037,9 @@ class Identify(Command):
         yield ex
         expected_response = r"^PandA SW: (.*) FPGA: (.*) rootfs: (.*)"
         result = re.search(expected_response, ex.line)
-        assert result, (
-            f"Recieved unexpected response as PandA identification: [{ex.line}]. "
-            f"Expected response in format: {expected_response}"
-        )
+        if not result:
+            raise ValueError(
+                f"Recieved unexpected response as PandA identification: [{ex.line}]. "
+                f"Expected response in format: {expected_response}"
+            )
         return Identification(result.group(1), result.group(2), result.group(3))

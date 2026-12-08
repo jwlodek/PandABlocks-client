@@ -336,7 +336,8 @@ class FrameData(Data):
     def column_names(self) -> tuple[str, ...]:
         """Return all the column names"""
         names = self.data.dtype.names
-        assert names, f"No column names for {self.data.dtype}"
+        if not names:
+            raise ValueError(f"No column names for {self.data.dtype}")
         return names
 
 
@@ -371,8 +372,10 @@ class Identification:
 
     def software_api(self) -> tuple[int, int]:
         match = API_EXTRACT.match(self.software)
-        assert match, (
-            f"PandA SW: {self.software} does not match expected pattern {API_EXTRACT}"
-        )
+        if not match:
+            raise ValueError(
+                f"PandA SW: {self.software} does not match expected pattern "
+                f"{API_EXTRACT}"
+            )
         major, minor = match.groups()
         return (int(major), int(minor))
